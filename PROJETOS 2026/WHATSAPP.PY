@@ -4,6 +4,7 @@ import threading
 import time
 import re
 import urllib.parse
+import sys
 
 # Importações do Selenium
 try:
@@ -16,6 +17,7 @@ try:
     from webdriver_manager.chrome import ChromeDriverManager
 except ImportError:
     print("Erro: Bibliotecas não instaladas. Rode: pip install selenium webdriver-manager")
+    sys.exit(1)
 
 def formatar_numero(numero_bruto):
     num_limpo = re.sub(r'\D', '', numero_bruto)
@@ -26,11 +28,13 @@ def formatar_numero(numero_bruto):
     return None
 
 def adicionar_log(texto, cor="black"):
-    text_relatorio.config(state=tk.NORMAL)
-    timestamp = time.strftime("[%H:%M:%S] ")
-    text_relatorio.insert(tk.END, timestamp + texto + "\n", cor)
-    text_relatorio.see(tk.END)
-    text_relatorio.config(state=tk.DISABLED)
+    def _inserir():
+        text_relatorio.config(state=tk.NORMAL)
+        timestamp = time.strftime("[%H:%M:%S] ")
+        text_relatorio.insert(tk.END, timestamp + texto + "\n", cor)
+        text_relatorio.see(tk.END)
+        text_relatorio.config(state=tk.DISABLED)
+    root.after(0, _inserir)
 
 def limpar_campos():
     if messagebox.askyesno("Limpar", "Deseja apagar todos os dados e o relatório?"):
@@ -53,7 +57,7 @@ def rotina_de_envio(numeros_validos, mensagem):
         driver = webdriver.Chrome(service=service, options=chrome_options)
     except Exception as e:
         adicionar_log(f"❌ ERRO AO INICIAR CHROME: Verifique sua internet.", "red")
-        btn_enviar.config(state=tk.NORMAL)
+        root.after(0, lambda: btn_enviar.config(state=tk.NORMAL))
         return
 
     try:
@@ -94,24 +98,29 @@ def rotina_de_envio(numeros_validos, mensagem):
                 time.sleep(2)
 
         adicionar_log("🏁 FIM DA OPERAÇÃO.", "blue")
-        messagebox.showinfo("Sucesso", "Disparo concluído!")
+        root.after(0, lambda: messagebox.showinfo("Sucesso", "Disparo concluído!"))
         
     except Exception as e:
         adicionar_log(f"💥 ERRO: {str(e)}", "red")
     
     finally:
-        btn_enviar.config(state=tk.NORMAL)
-        lbl_status.config(text="Status: Finalizado", fg="gray")
+        driver.quit()
+        root.after(0, lambda: btn_enviar.config(state=tk.NORMAL))
+        root.after(0, lambda: lbl_status.config(text="Status: Finalizado", fg="gray"))
 
 def preparar_envio():
     numeros_raw = text_numeros.get("1.0", tk.END).strip().split("\n")
     mensagem = text_mensagem.get("1.0", tk.END).strip()
     
-    if not numeros_raw or not mensagem:
+    if not any(n.strip() for n in numeros_raw) or not mensagem:
         messagebox.showwarning("Atenção", "Preencha os campos!")
         return
 
-    numeros_validos = [formatar_numero(n) for n in numeros_raw if formatar_numero(n)]
+    numeros_validos = []
+    for n in numeros_raw:
+        resultado = formatar_numero(n)
+        if resultado:
+            numeros_validos.append(resultado)
 
     if not numeros_validos:
         messagebox.showerror("Erro", "Números inválidos.")
