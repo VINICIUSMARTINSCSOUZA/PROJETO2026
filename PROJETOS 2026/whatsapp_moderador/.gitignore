@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Dados do navegador Chrome (sessao do WhatsApp Web)
+chrome_data/
+
+# Arquivos de log do bot (gerados em tempo de execucao)
+log_infracoes.json
+advertencias.json
+
+# Ambiente virtual
+venv/
+.env/
