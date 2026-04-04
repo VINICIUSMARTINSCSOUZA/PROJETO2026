@@ -282,6 +282,13 @@ class DetectorInfracoes:
                 if resultado["violou"]:
                     violacoes.append(resultado)
 
+            elif tipo == "foto_perfil":
+                # A verificacao de foto de perfil e feita separadamente
+                # pelo bot_moderador.py ao verificar os participantes
+                # do grupo, nao pela analise de mensagens individuais.
+                # Este tipo e tratado no loop de monitoramento.
+                pass
+
         return violacoes
 
     # =============================================================
@@ -303,12 +310,12 @@ class DetectorInfracoes:
 
         # Substituicoes de acentos comuns em portugues
         substituicoes = {
-            "a": "a", "a": "a", "a": "a", "a": "a",
-            "e": "e", "e": "e",
-            "i": "i",
-            "o": "o", "o": "o", "o": "o",
-            "u": "u", "u": "u",
-            "c": "c",
+            "\u00e1": "a", "\u00e0": "a", "\u00e3": "a", "\u00e2": "a",
+            "\u00e9": "e", "\u00ea": "e",
+            "\u00ed": "i",
+            "\u00f3": "o", "\u00f4": "o", "\u00f5": "o",
+            "\u00fa": "u", "\u00fc": "u",
+            "\u00e7": "c",
         }
         for acentuado, sem_acento in substituicoes.items():
             texto = texto.replace(acentuado, sem_acento)

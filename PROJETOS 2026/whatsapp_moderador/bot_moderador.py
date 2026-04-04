@@ -175,6 +175,56 @@ def abrir_grupo(driver, nome_grupo):
         return False
 
 
+def _retornar_ao_grupo(driver, nome_grupo):
+    """
+    Retorna ao grupo monitorado apos o navegador ter saido
+    (por exemplo, apos enviar notificacoes privadas).
+
+    Parametros:
+        driver: Instancia do WebDriver.
+        nome_grupo (str): Nome do grupo a retornar.
+    """
+    try:
+        # Verifica se ainda estamos no grupo verificando o titulo
+        try:
+            titulo = driver.find_element(
+                By.CSS_SELECTOR,
+                'header span[title]'
+            )
+            if titulo.get_attribute("title") == nome_grupo:
+                return  # Ja estamos no grupo, nao precisa navegar
+        except Exception:
+            pass
+
+        # Precisa voltar ao grupo - usa a barra de pesquisa
+        barra_pesquisa = WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located(
+                (By.XPATH,
+                 '//div[@contenteditable="true"][@data-tab="3"]')
+            )
+        )
+        barra_pesquisa.clear()
+        barra_pesquisa.click()
+        time.sleep(1)
+        barra_pesquisa.send_keys(nome_grupo)
+        time.sleep(2)
+
+        grupo_elemento = WebDriverWait(driver, 10).until(
+            EC.presence_of_element_located(
+                (By.XPATH, f'//span[@title="{nome_grupo}"]')
+            )
+        )
+        grupo_elemento.click()
+        time.sleep(2)
+
+        if MODO_DEBUG:
+            print(f"   Retornou ao grupo '{nome_grupo}'")
+
+    except Exception as e:
+        if MODO_DEBUG:
+            print(f"   Erro ao retornar ao grupo: {e}")
+
+
 def extrair_mensagens_novas(driver, ultima_mensagem_id):
     """
     Extrai as mensagens novas do grupo que ainda nao foram processadas.
@@ -363,6 +413,12 @@ def monitorar_grupo(driver, detector, notificador, gerenciador_regras):
                             f"   !!! ALERTA: {remetente} excedeu o "
                             f"limite de advertencias !!!"
                         )
+
+            # Apos processar todas as mensagens e enviar notificacoes,
+            # o navegador pode ter saido do grupo (ao enviar mensagens
+            # privadas ao admin/usuario). Precisamos voltar ao grupo.
+            if mensagens:
+                _retornar_ao_grupo(driver, NOME_GRUPO)
 
             # Aguarda antes da proxima verificacao
             time.sleep(INTERVALO_VERIFICACAO)
