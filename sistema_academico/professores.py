@@ -11,7 +11,7 @@ class TelaProfessores(ctk.CTkToplevel):
 
         self.title("Sistema RAD - Cadastro de Professores")
 
-        largura, altura = 550, 750
+        largura, altura = 580, 750
         x = (self.winfo_screenwidth() // 2) - (largura // 2)
         y = (self.winfo_screenheight() // 2) - (altura // 2)
         self.geometry(f"{largura}x{altura}+{x}+{y}")
@@ -19,10 +19,7 @@ class TelaProfessores(ctk.CTkToplevel):
         self.grab_set()
         self.focus_set()
 
-        self.container = ctk.CTkScrollableFrame(self, width=520, height=730, fg_color="transparent")
-        self.container.pack(pady=10, padx=10, fill="both", expand=True)
-
-        ctk.CTkLabel(self.container, text="CADASTRO DE PROFESSOR", font=("Roboto", 24, "bold")).pack(pady=20)
+        ctk.CTkLabel(self, text="CADASTRO DE PROFESSOR", font=("Roboto", 20, "bold")).pack(pady=(8, 4))
 
         self.entry_cpf = self.criar_campo("CPF *", "000.000.000-00")
         self.entry_cpf.bind("<FocusOut>", self.validar_ao_sair_cpf)
@@ -31,7 +28,7 @@ class TelaProfessores(ctk.CTkToplevel):
         self.entry_nasc = self.criar_campo("Data de Nascimento *", "DD/MM/AAAA")
         self.entry_nasc.bind("<KeyRelease>", self.formatar_data)
 
-        frame_linha1 = ctk.CTkFrame(self.container, fg_color="transparent")
+        frame_linha1 = ctk.CTkFrame(self, fg_color="transparent")
         frame_linha1.pack(padx=40, fill="x")
 
         ctk.CTkLabel(frame_linha1, text="Sexo *", font=("Roboto", 12)).grid(row=0, column=0, sticky="w")
@@ -49,7 +46,7 @@ class TelaProfessores(ctk.CTkToplevel):
         self.entry_cep.bind("<FocusOut>", self.buscar_cep)
         self.entry_rua = self.criar_campo("Endereco *", "Rua, Avenida...")
 
-        frame_casa = ctk.CTkFrame(self.container, fg_color="transparent")
+        frame_casa = ctk.CTkFrame(self, fg_color="transparent")
         frame_casa.pack(padx=40, fill="x")
 
         ctk.CTkLabel(frame_casa, text="Numero *", font=("Roboto", 12)).grid(row=0, column=0, sticky="w")
@@ -65,20 +62,20 @@ class TelaProfessores(ctk.CTkToplevel):
         self.entry_uf = self.criar_campo("Estado (UF) *", "UF")
 
         # --- SECAO DADOS ACADEMICOS ---
-        ctk.CTkLabel(self.container, text="FORMACAO DO DOCENTE",
-                     font=("Roboto", 20, "bold")).pack(pady=(30, 10))
+        ctk.CTkLabel(self, text="FORMACAO DO DOCENTE",
+                     font=("Roboto", 18, "bold")).pack(pady=(10, 4))
 
         self.entry_inst = self.criar_campo("Instituicao *", "Ex: Universidade Federal...")
         self.entry_curso_form = self.criar_campo("Nome do Curso *", "Ex: Licenciatura em Historia")
 
-        ctk.CTkLabel(self.container, text="Grau *", font=("Roboto", 12)).pack(anchor="w", padx=40)
-        self.combo_grau = ctk.CTkComboBox(self.container,
+        ctk.CTkLabel(self, text="Grau *", font=("Roboto", 12)).pack(anchor="w", padx=40)
+        self.combo_grau = ctk.CTkComboBox(self,
                                           values=["Graduacao", "Especializacao", "Mestrado", "Doutorado", "Pos-Doutorado"],
                                           width=400)
         self.combo_grau.set("Selecione")
-        self.combo_grau.pack(pady=(0, 15), padx=40, anchor="w")
+        self.combo_grau.pack(pady=(0, 5), padx=40, anchor="w")
 
-        frame_datas = ctk.CTkFrame(self.container, fg_color="transparent")
+        frame_datas = ctk.CTkFrame(self, fg_color="transparent")
         frame_datas.pack(padx=40, fill="x")
 
         ctk.CTkLabel(frame_datas, text="Inicio (MM/AAAA) *", font=("Roboto", 12)).grid(row=0, column=0, sticky="w")
@@ -91,16 +88,16 @@ class TelaProfessores(ctk.CTkToplevel):
         self.entry_fim.grid(row=1, column=1, pady=(0, 10))
         self.entry_fim.bind("<KeyRelease>", lambda e: self.mascara_mes_ano(self.entry_fim))
 
-        self.btn_salvar = ctk.CTkButton(self.container, text="FINALIZAR CADASTRO",
+        self.btn_salvar = ctk.CTkButton(self, text="FINALIZAR CADASTRO",
                                         command=self.salvar, fg_color="#2ecc71",
-                                        hover_color="#27ae60", font=("Roboto", 16, "bold"), height=50)
-        self.btn_salvar.pack(pady=(20, 40), padx=40, fill="x")
+                                        hover_color="#27ae60", font=("Roboto", 16, "bold"), height=45)
+        self.btn_salvar.pack(pady=(10, 10), padx=40, fill="x")
 
     def criar_campo(self, texto, placeholder):
-        label = ctk.CTkLabel(self.container, text=texto, font=("Roboto", 12))
+        label = ctk.CTkLabel(self, text=texto, font=("Roboto", 12))
         label.pack(anchor="w", padx=40)
-        entry = ctk.CTkEntry(self.container, placeholder_text=placeholder, width=400, height=35)
-        entry.pack(pady=(0, 10), padx=40, anchor="w")
+        entry = ctk.CTkEntry(self, placeholder_text=placeholder, width=400, height=30)
+        entry.pack(pady=(0, 3), padx=40, anchor="w")
         return entry
 
     def formatar_data(self, event):
